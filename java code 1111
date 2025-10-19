@@ -1,0 +1,156 @@
+import java.util.Scanner;
+
+// ===== Abstract Base Class =====
+abstract class AccommodationArea {
+    protected String name;
+    protected int occupants;
+    protected boolean[] lights = new boolean[3]; // lights[0]=Light1, lights[1]=Light2, lights[2]=Light3
+
+    public AccommodationArea(String name) {
+        this.name = name;
+        this.occupants = 0;
+    }
+
+    public void addOccupants(int n) {
+        occupants += n;
+    }
+
+    public void removeOccupants(int n) {
+        occupants = Math.max(0, occupants - n);
+    }
+
+    public void switchOnLight(int lightNum) {
+        if (lightNum >= 1 && lightNum <= 3)
+            lights[lightNum - 1] = true;
+    }
+
+    public void switchOffLight(int lightNum) {
+        if (lightNum >= 1 && lightNum <= 3)
+            lights[lightNum - 1] = false;
+    }
+
+    public void reportStatus() {
+        System.out.println("\n--- " + name + " STATUS ---");
+        System.out.println("Occupants: " + occupants);
+        for (int i = 0; i < lights.length; i++) {
+            System.out.println("Light " + (i + 1) + ": " + (lights[i] ? "ON" : "OFF"));
+        }
+    }
+}
+
+// ===== Gym Area =====
+class GymArea extends AccommodationArea {
+    public GymArea() {
+        super("Gym Area");
+    }
+}
+
+// ===== Swimming Area =====
+class SwimmingArea extends AccommodationArea {
+    public SwimmingArea() {
+        super("Swimming Area");
+    }
+}
+
+// ===== Main Application =====
+class Main {  // <- Changed from AccommodationAreaApp to Main for mobile editors
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        AccommodationArea gym = new GymArea();
+        AccommodationArea pool = new SwimmingArea();
+        AccommodationArea activeArea = gym;
+
+        while (true) {
+            System.out.println("\n--- Accommodation Area Menu ---");
+            System.out.println("S – Select active area (G = Gym, P = Swimming)");
+            System.out.println("W – Add occupants");
+            System.out.println("X – Remove occupants");
+            System.out.println("Y – Switch ON light (1–3)");
+            System.out.println("Z – Switch OFF light (1–3)");
+            System.out.println("R – Report status");
+            System.out.println("Q – Quit");
+            System.out.print("Enter your choice: ");
+
+            String choice = input.nextLine().trim().toUpperCase();
+
+            switch (choice) {
+                case "S":
+                    System.out.print("Select area (G=Gym, P=Swimming): ");
+                    String areaChoice = input.nextLine().trim().toUpperCase();
+                    if (areaChoice.equals("G")) {
+                        activeArea = gym;
+                        System.out.println("Active area set to Gym.");
+                    } else if (areaChoice.equals("P")) {
+                        activeArea = pool;
+                        System.out.println("Active area set to Swimming.");
+                    } else {
+                        System.out.println("Invalid area choice.");
+                    }
+                    break;
+
+                case "W":
+                    int add = getValidatedInt(input, "Enter number of occupants to add: ");
+                    activeArea.addOccupants(add);
+                    System.out.println(add + " occupants added.");
+                    break;
+
+                case "X":
+                    int remove = getValidatedInt(input, "Enter number of occupants to remove: ");
+                    activeArea.removeOccupants(remove);
+                    System.out.println(remove + " occupants removed.");
+                    break;
+
+                case "Y":
+                    int onLight = getValidatedLight(input, "Enter light number (1–3) to switch ON: ");
+                    activeArea.switchOnLight(onLight);
+                    System.out.println("Light " + onLight + " switched ON.");
+                    break;
+
+                case "Z":
+                    int offLight = getValidatedLight(input, "Enter light number (1–3) to switch OFF: ");
+                    activeArea.switchOffLight(offLight);
+                    System.out.println("Light " + offLight + " switched OFF.");
+                    break;
+
+                case "R":
+                    activeArea.reportStatus();
+                    break;
+
+                case "Q":
+                    System.out.println("Exiting program... Goodbye!");
+                    input.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+
+    private static int getValidatedInt(Scanner input, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                int n = Integer.parseInt(input.nextLine());
+                if (n >= 0) return n;
+                else System.out.println("Number must be non-negative.");
+            } catch (Exception e) {
+                System.out.println("Invalid input. Enter an integer.");
+            }
+        }
+    }
+
+    private static int getValidatedLight(Scanner input, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                int n = Integer.parseInt(input.nextLine());
+                if (n >= 1 && n <= 3) return n;
+                else System.out.println("Light number must be 1, 2, or 3.");
+            } catch (Exception e) {
+                System.out.println("Invalid input. Enter an integer between 1 and 3.");
+            }
+        }
+    }
+}
